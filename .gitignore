@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.db*
+.venv/
+biblioteca/resumo
+biblioteca/resumo.exe
