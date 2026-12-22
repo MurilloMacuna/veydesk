@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>VeyDesk • Calendário financeiro</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f5f5ef;
+      color: #192f2c;
+      font:
+        15px system-ui,
+        sans-serif;
+    }
+    header,
+    section,
+    article,
+    aside,
+    dialog {
+      background: white;
+      border: 1px solid #e2e6df;
+      border-radius: 18px;
+    }
+    header {
+      border-radius: 0;
+      padding: 15px 5%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    header strong {
+      font-size: 22px;
+      letter-spacing: -1px;
+      margin-right: auto;
+    }
+    header b {
+      color: #c6f694;
+      background: #183f35;
+      border-radius: 11px;
+      display: inline-block;
+      padding: 3px 10px;
+      margin-right: 8px;
+    }
+    main {
+      width: min(1200px, 92%);
+      margin: 32px auto;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      border: 1px solid #dce3dc;
+      background: white;
+      border-radius: 10px;
+      padding: 10px 14px;
+      min-width: 0;
+    }
+    button {
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    button:hover {
+      background: #edf4e9;
+    }
+    button:focus-visible {
+      outline: 3px solid #b080e9;
+    }
+    .primary {
+      background: #194737;
+      color: white;
+      border-color: transparent;
+    }
+    .primary:hover {
+      background: #32644f;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .between {
+      justify-content: space-between;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 30px;
+      letter-spacing: -1.2px;
+    }
+    h2 {
+      font-size: 19px;
+      letter-spacing: -0.5px;
+    }
+    small,
+    label,
+    footer {
+      font-size: 13px;
+      color: #60736b;
+    }
+    #cards {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(4, 1fr);
+      margin: 20px 0;
+    }
+    section {
+      padding: 18px;
+    }
+    section:first-child {
+      background: #173f35;
+      color: white;
+    }
+    section:first-child small {
+      color: #caf5ab;
+    }
+    section strong {
+      display: block;
+      margin: 9px 0 4px;
+      font-size: clamp(18px, 2vw, 27px);
+      letter-spacing: -0.8px;
+      overflow-wrap: anywhere;
+    }
+    #layout {
+      display: grid;
+      grid-template-columns: 2.2fr 1fr;
+      gap: 18px;
+    }
+    article,
+    aside {
+      padding: 20px;
+      min-width: 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 17px;
+    }
+    .grid small {
+      text-align: center;
+      padding: 6px 0;
+    }
+    .day {
+      height: 79px;
+      padding: 7px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow: hidden;
+      border: 1px solid #edf0ea;
+    }
+    .day.sel {
+      border: 2px solid #26745b;
+      background: #eff8ee;
+      padding: 6px;
+    }
+    .today b {
+      background: #194737;
+      color: white;
+      border-radius: 5px;
+      padding: 0 5px;
+    }
+    .tag {
+      display: block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 11px;
+      border-radius: 5px;
+      padding: 2px 5px;
+      font-weight: 600;
+    }
+    .evento {
+      background: #ece6fc;
+      color: #5b4591;
+    }
+    .receita {
+      background: #dcf5e6;
+      color: #136340;
+    }
+    .despesa {
+      background: #ffebe1;
+      color: #993f25;
+    }
+    .estoque {
+      background: #e0effe;
+      color: #285988;
+    }
+    .item {
+      padding: 14px 0;
+      border-bottom: 1px solid #e4eae1;
+      overflow-wrap: anywhere;
+    }
+    .item p {
+      margin: 7px 0;
+      font-weight: 600;
+    }
+    .item button,
+    .mini {
+      font-size: 12px;
+      padding: 6px 9px;
+    }
+    .empty {
+      color: #697970;
+      text-align: center;
+      padding: 28px 5px;
+      font-size: 14px;
+    }
+    .legend {
+      margin-top: 15px;
+    }
+    .box {
+      margin-top: 18px;
+      padding: 16px;
+      background: #f4f6ed;
+      border-radius: 14px;
+    }
+    .box p {
+      margin: 9px 0;
+      font-size: 14px;
+    }
+    dialog {
+      width: min(94vw, 430px);
+      padding: 25px;
+      color: inherit;
+    }
+    dialog::backdrop {
+      background: #102c2766;
+    }
+    label {
+      display: grid;
+      gap: 5px;
+      margin: 13px 0;
+    }
+    input,
+    select {
+      width: 100%;
+      font-size: 16px;
+    }
+    input[type="checkbox"] {
+      width: auto;
+    }
+    footer {
+      margin: 20px 0;
+    }
+    #erro {
+      color: #a43525;
+      margin: 12px 0;
+    }
+    #lista {
+      max-height: 340px;
+      overflow: auto;
+    }
+    progress {
+      accent-color: #297259;
+      width: 100%;
+    }
+    .danger {
+      color: #a43525;
+    }
+    @media (max-width: 880px) {
+      #layout {
+        grid-template-columns: 1fr;
+      }
+      #cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 580px) {
+      header {
+        gap: 5px;
+        padding: 12px;
+      }
+      header strong {
+        font-size: 18px;
+      }
+      header b {
+        display: none;
+      }
+      button {
+        padding: 8px;
+        font-size: 13px;
+      }
+      main {
+        width: 96%;
+        margin-top: 18px;
+      }
+      article,
+      aside,
+      section {
+        padding: 12px;
+      }
+      h1 {
+        font-size: 24px;
+      }
+      .day {
+        height: 57px;
+        padding: 4px;
+      }
+      .day.sel {
+        padding: 3px;
+      }
+      .day .tag {
+        font-size: 0;
+        width: 14px;
+        height: 5px;
+      }
+      .grid {
+        gap: 2px;
+      }
+      #cards {
+        gap: 6px;
+      }
+      .row {
+        gap: 5px;
+      }
+    }
+  </style>
+  <header>
+    <strong><b>V</b>VeyDesk</strong><button id="stock">Estoque</button
+    ><button class="primary" id="novo">＋ Novo registro</button>
+  </header>
+  <main>
+    <div class="row between">
+      <h1>Calendário financeiro</h1>
+      <select id="periodo" style="width: auto" aria-label="Período do resumo">
+        <option value="mes">Resumo mensal</option>
+        <option value="ano">Resumo anual</option>
+      </select>
+    </div>
+    <div id="cards"></div>
+    <div id="layout">
+      <article>
+        <div class="row between">
+          <h2 id="mes"></h2>
+          <div class="row">
+            <button id="hoje">Hoje</button
+            ><button id="ant" aria-label="Mês anterior">‹</button
+            ><button id="prox" aria-label="Próximo mês">›</button>
+          </div>
+        </div>
+        <div class="grid" id="grade"></div>
+        <div class="row legend">
+          <span class="tag receita">Receita</span
+          ><span class="tag despesa">Despesa</span
+          ><span class="tag evento">Evento</span
+          ><span class="tag estoque">Estoque</span><small>○ Pendente</small>
+        </div>
+      </article>
+      <aside>
+        <div class="row between">
+          <h2 id="dia"></h2>
+          <button class="mini" id="adicionar">＋ Adicionar</button>
+        </div>
+        <div id="itens"></div>
+        <div class="box" id="meta"></div>
+        <div class="box" id="inventario"></div>
+      </aside>
+    </div>
+    <footer id="rodape"></footer>
+  </main>
+  <dialog id="modal">
+    <form id="form">
+      <div class="row between">
+        <h2 id="titulo"></h2>
+        <button type="button" id="fechar" aria-label="Fechar">×</button>
+      </div>
+      <div id="campos"></div>
+      <p id="erro" role="alert"></p>
+      <button class="primary" style="width: 100%">Salvar</button>
+    </form>
+  </dialog>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const iso = (d) =>
+      [
+        d.getFullYear(),
+        String(d.getMonth() + 1).padStart(2, "0"),
+        String(d.getDate()).padStart(2, "0"),
+      ].join("-");
+    const local = (d) => new Date(d + "T12:00:00");
+    const reais = (n) =>
+      (n / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const esc = (s) =>
+      String(s)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    let data = iso(new Date()),
+      estado,
+      acao,
+      editando;
+    const nomes = {
+      receita: "Receita",
+      despesa: "Despesa",
+      evento: "Evento",
+      estoque: "Estoque",
+    };
+    async function api(p = {}, destino = data) {
+      const resposta = await fetch("/api", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          acao: "listar",
+          ...p,
+          mes: destino.slice(0, 7),
+        }),
+      });
+      const obj = await resposta.json();
+      if (!resposta.ok) throw Error(obj.erro);
+      data = destino;
+      estado = obj;
+      render();
+    }
+    function navegar(d) {
+      api({}, d).catch((e) => alert(e.message));
+    }
+    function mudar(n) {
+      const d = local(data);
+      d.setDate(1);
+      d.setMonth(d.getMonth() + n);
+      navegar(iso(d));
+    }
+    $("ant").onclick = () => mudar(-1);
+    $("prox").onclick = () => mudar(1);
+    $("hoje").onclick = () => navegar(iso(new Date()));
+    $("periodo").onchange = render;
+    function render() {
+      const d = local(data),
+        ano = d.getFullYear(),
+        mes = d.getMonth();
+      const r = estado[$("periodo").value];
+      const anual = $("periodo").value === "ano";
+      $("mes").textContent = d
+        .toLocaleDateString("pt-BR", { month: "long", year: "numeric" })
+        .replace(/^./, (c) => c.toUpperCase());
+      $("periodo").options[1].textContent = "Resumo de " + ano;
+      const cards = [
+        ["Saldo realizado", r.saldo, "Somente concluídos"],
+        ["Receitas", r.receitas, "Inclui agendamentos"],
+        ["Despesas", r.despesas, "Inclui agendamentos"],
+        ["Saldo previsto", r.previsto, "Realizado + pendente"],
+      ];
+      $("cards").innerHTML = cards
+        .map(
+          ([nome, v, leg]) =>
+            `<section><small>${nome}</small><strong>${reais(v)}</strong><small>${leg}</small></section>`,
+        )
+        .join("");
+      let html = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"]
+        .map((x) => "<small>" + x + "</small>")
+        .join("");
+      html += "<div></div>".repeat(new Date(ano, mes, 1).getDay());
+      for (let n = 1; n <= new Date(ano, mes + 1, 0).getDate(); n++) {
+        const dia = iso(new Date(ano, mes, n));
+        const itens = estado.itens.filter((i) => i.data === dia);
+        html += `<button data-dia="${dia}" class="day ${data === dia ? "sel" : ""} ${dia === iso(new Date()) ? "today" : ""}"><b>${n}${itens.length > 2 ? " +" + (itens.length - 2) : ""}</b>${itens
+          .slice(0, 2)
+          .map(
+            (i) =>
+              `<span class="tag ${i.tipo}">${i.feito ? "" : "○ "}${esc(i.titulo)}</span>`,
+          )
+          .join("")}</button>`;
+      }
+      $("grade").innerHTML = html;
+      $("dia").textContent = d.toLocaleDateString("pt-BR", {
+        day: "numeric",
+        month: "long",
+      });
+      const lista = estado.itens.filter((i) => i.data === data);
+      $("itens").innerHTML = lista.length
+        ? `<div class="item">Previsão do dia · <b>${reais(lista.reduce((s, i) => s + i.valor, 0))}</b></div><div id="lista">${lista
+            .map(
+              (i) => `
+ <div class="item"><div class="row between"><span class="tag ${i.tipo}">${nomes[i.tipo]}</span><small>${esc(i.hora)} ${i.feito ? "Concluído" : "Pendente"}</small></div>
+ <p>${esc(i.titulo)} ${i.valor ? " · " + reais(i.valor) : ""}</p>
+ <div class="row" data-id="${i.id}">${i.produto ? "" : `<button data-op="alternar">${i.feito ? "Reabrir" : "Concluir"}</button><button data-op="editar">Editar</button>`}<button class="danger" data-op="apagar">Excluir</button></div></div>`,
+            )
+            .join("")}</div>`
+        : '<div class="empty">Dia livre<br><small>Adicione uma conta ou compromisso.</small></div>';
+      $("meta").innerHTML =
+        `<div class="row between"><b>Meta ${anual ? "anual" : "mensal"}</b><button class="mini" id="definir">Definir mês</button></div>
+ <p>${r.meta ? reais(r.meta) : "Sem meta definida"}</p><progress value="${Math.max(0, r.previsto)}" max="${r.meta || 1}"></progress>
+ <small>${!r.meta ? "Defina quanto pretende guardar." : r.falta ? "Faltam " + reais(r.falta) + " na previsão." : "A previsão cobre a meta."} ${anual ? "Soma das metas mensais." : ""}</small>`;
+      $("definir").onclick = () => abrir("meta");
+      $("inventario").innerHTML =
+        '<div class="row between"><b>Estoque atual</b><button class="mini" id="mov">Movimentar</button></div>' +
+        (Object.entries(estado.estoque)
+          .map(
+            ([p, q]) =>
+              `<p class="row between"><span style="overflow-wrap:anywhere">${esc(p)}</span><b>${q} un.</b></p>`,
+          )
+          .join("") || "<p>Nenhum produto cadastrado.</p>");
+      $("mov").onclick = () => abrir("mover");
+      $("rodape").textContent =
+        "VeyDesk  /  Dados locais em SQLite  ·  Cálculos em " + estado.motor;
+    }
+    $("grade").onclick = (e) => {
+      const b = e.target.closest("[data-dia]");
+      if (b) {
+        data = b.dataset.dia;
+        render();
+      }
+    };
+    $("itens").onclick = (e) => {
+      const op = e.target.dataset.op;
+      if (!op) return;
+      const id = Number(e.target.parentNode.dataset.id);
+      if (op === "editar")
+        return abrir(
+          "salvar",
+          estado.itens.find((i) => i.id === id),
+        );
+      if (
+        op === "apagar" &&
+        !confirm("Excluir esta ocorrência e seu efeito no saldo e no estoque?")
+      )
+        return;
+      api({ acao: op, id }).catch((e) => alert(e.message));
+    };
+    const dinheiro = (v = "") =>
+      `<label>Valor total (R$)<input name="valor" type="number" min="0" step="0.01" required value="${v}"></label>`;
+    const campoData = `<label>Data<input type="date" name="data" required></label>`;
+    function abrir(tipo, i = {}) {
+      acao = tipo;
+      editando = i.id;
+      $("erro").textContent = "";
+      $("titulo").textContent =
+        tipo === "meta"
+          ? "Meta de " + $("mes").textContent
+          : tipo === "mover"
+            ? "Movimentar estoque"
+            : i.id
+              ? "Editar ocorrência"
+              : "Novo registro";
+      let html = "";
+      if (tipo === "meta") html = dinheiro(estado.mes.meta / 100);
+      if (tipo === "mover")
+        html = `<label>Produto<input name="produto" list="produtos" maxlength="50" required></label><datalist id="produtos">${Object.keys(
+          estado.estoque,
+        )
+          .map((x) => '<option value="' + esc(x) + '">')
+          .join("")}</datalist>
+ <label>Operação<select name="modo"><option value="entrada">Entrada / compra</option><option value="saida">Saída / venda</option></select></label>
+ <label>Quantidade<input type="number" name="qtd" min="1" max="99999" required value="1"></label>${campoData}${dinheiro(0)}<small>Compra gera despesa e venda gera receita. Use zero para ajustar apenas o estoque.</small>`;
+      if (tipo === "salvar")
+        html = `<label>Tipo<select name="tipo" id="tipo"><option value="despesa">Despesa</option><option value="receita">Receita</option><option value="evento">Evento</option></select></label>
+ <label>Título<input name="titulo" required maxlength="80" value="${esc(i.titulo || "")}"></label>
+ <div id="preco">${dinheiro(i.valor ? Math.abs(i.valor) / 100 : "")}</div>
+ ${campoData}<label>Hora opcional<input type="time" name="hora" value="${esc(i.hora || "")}"></label>
+ ${
+   i.id
+     ? ""
+     : `<label>Repetição<select name="freq" id="freq"><option value="unica">Não repetir</option><option value="dia">Diária</option><option value="mes">Mensal</option><option value="ano">Anual</option></select></label>
+ <div hidden id="quantas"><label>Total de ocorrências<input name="vezes" type="number" min="1" max="120" value="2" required></label></div>`
+ }
+ <label class="row"><input type="checkbox" name="feito" ${i.feito ? "checked" : ""}> Já concluído (só esta ocorrência)</label>`;
+      $("campos").innerHTML = html;
+      const campos = $("form").elements;
+      if (campos.data) campos.data.value = data;
+      if (tipo === "salvar") {
+        $("tipo").value = i.tipo || "despesa";
+        $("tipo").onchange = () => {
+          campos.valor.disabled = $("preco").hidden =
+            $("tipo").value === "evento";
+        };
+        $("tipo").onchange();
+        if (!i.id)
+          $("freq").onchange = () => {
+            $("quantas").hidden = $("freq").value === "unica";
+          };
+      }
+      $("modal").showModal();
+    }
+    $("fechar").onclick = () => $("modal").close();
+    $("stock").onclick = () => abrir("mover");
+    $("novo").onclick = $("adicionar").onclick = () => abrir("salvar");
+    $("form").onsubmit = async (e) => {
+      e.preventDefault();
+      const p = Object.fromEntries(new FormData(e.target));
+      const botao = e.target.querySelector(".primary");
+      if (botao.disabled) return;
+      botao.disabled = true;
+      try {
+        await api({ ...p, acao, id: editando }, p.data || data);
+        $("modal").close();
+      } catch (err) {
+        $("erro").textContent = err.message;
+      } finally {
+        botao.disabled = false;
+      }
+    };
+    navegar(data);
+  </script>
+</html>
